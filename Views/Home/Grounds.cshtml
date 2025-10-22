@@ -1,0 +1,273 @@
+﻿@model GroundFootball.ViewModels.Ground.GroundListViewModel
+@{
+    ViewData["Title"] = "Danh sách sân";
+}
+
+<!-- Ground List Header -->
+<div class="Ground-list-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1>Danh sách sân</h1>
+                <nav aria-label="breadcrumb" class="d-flex justify-content-center">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/" aria-label="Trang chủ">Trang chủ</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Danh sách sân</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Phần còn lại của trang giữ nguyên -->
+<div class="Ground-list-section">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-12">
+                <!-- Sorting Options -->
+                <div class="Ground-sorting mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <p class="mb-0">
+                                Hiển thị <strong>@Model.Grounds.Count</strong> của <strong>@Model.TotalGrounds</strong> sân
+                                @if (!string.IsNullOrEmpty(Model.GroundType))
+                                {
+                                    <span class="text-muted">• Loại sân: <strong>@Model.GroundType</strong></span>
+                                }
+                            </p>
+                        </div>
+                        <div class="sorting-options">
+                            <label for="sortOptions" class="visually-hidden">Sắp xếp theo</label>
+                            <select id="sortOptions" class="form-select" aria-label="Sắp xếp kết quả">
+                                <option value="recommended" selected="@(Model.SortBy == "recommended" ? "selected" : null)">
+                                    <i class="fas fa-star"></i> Đề xuất
+                                </option>
+                                <option value="price-low" selected="@(Model.SortBy == "price-low" ? "selected" : null)">
+                                    <i class="fas fa-arrow-up"></i> Giá: Thấp → Cao
+                                </option>
+                                <option value="price-high" selected="@(Model.SortBy == "price-high" ? "selected" : null)">
+                                    <i class="fas fa-arrow-down"></i> Giá: Cao → Thấp
+                                </option>
+                                <option value="rating" selected="@(Model.SortBy == "rating" ? "selected" : null)">
+                                    <i class="fas fa-star"></i> Xếp hạng cao nhất
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ground Cards -->
+                <div class="Ground-list" role="list" aria-label="Danh sách sân">
+                    @if (Model.Grounds.Any())
+                    {
+                        foreach (var Ground in Model.Grounds)
+                        {
+                            <article class="Ground-card-horizontal" role="listitem" aria-labelledby="Ground-@Ground.Id-title">
+                                <div class="row g-0">
+                                    <div class="col-md-4">
+                                        <div class="Ground-img">
+                                            <a href="@Url.Action("Details", "Grounds", new { id = Ground.Id })" 
+                                               aria-label="Xem chi tiết @Ground.Name">
+                                                <img src="@Ground.ImageUrl" 
+                                                     alt="Hình ảnh sân @Ground.Name" 
+                                                     class="img-fluid"
+                                                     loading="lazy">
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="Ground-info p-3">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <div class="flex-grow-1">
+                                                    <h3 class="Ground-title" id="Ground-@Ground.Id-title">
+                                                        <a href="@Url.Action("Details", "Grounds", new { id = Ground.Id })" 
+                                                           aria-describedby="Ground-@Ground.Id-desc">@Ground.Name</a>
+                                                    </h3>
+                                                    <div class="Ground-type">@Ground.GroundType</div>
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="Ground-price">
+                                                        <span class="price" aria-label="Giá @String.Format("{0:N0}", Ground.Price) VNĐ mỗi giờ">
+                                                            @String.Format("{0:N0}", Ground.Price) VNĐ
+                                                        </span>
+                                                        <span class="per-night">/ Giờ</span>
+                                                    </div>
+                                                    <div class="rating" aria-label="Đánh giá @Ground.AverageRating.ToString("0.0") trên 5 sao">
+                                                        @for (int i = 1; i <= 5; i++)
+                                                        {
+                                                            if (i <= Math.Floor(Ground.AverageRating))
+                                                            {
+                                                                <i class="fas fa-star" aria-hidden="true"></i>
+                                                            }
+                                                            else if (i - Ground.AverageRating < 1 && i - Ground.AverageRating > 0)
+                                                            {
+                                                                <i class="fas fa-star-half-alt" aria-hidden="true"></i>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="far fa-star" aria-hidden="true"></i>
+                                                            }
+                                                        }
+                                                        <span class="ms-1">@Ground.AverageRating.ToString("0.0")</span>
+                                                        <span class="reviews-count">(@Ground.ReviewsCount đánh giá)</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="Ground-description" id="Ground-@Ground.Id-desc">
+                                                @(Ground.Description?.Length > 150 ? $"{Ground.Description.Substring(0, 150)}..." : Ground.Description)
+                                            </div>
+                                            
+                                            <div class="Ground-features mb-3">
+                                                <div class="d-flex flex-wrap">
+                                                    <span class="feature-item" aria-label="Sức chứa @Ground.Capacity người">
+                                                        <i class="fas fa-users" aria-hidden="true"></i> @Ground.Capacity người
+                                                    </span>
+                                                    @foreach (var amenity in Ground.Amenities.Take(3))
+                                                    {
+                                                        <span class="feature-item" aria-label="Tiện nghi: @amenity">
+                                                            <i class="fas @(amenity == "WiFi" ? "fa-wifi" : 
+                                                                          amenity == "TV" ? "fa-tv" : 
+                                                                          amenity == "Điều hòa" ? "fa-snowflake" : 
+                                                                          amenity == "Minibar" ? "fa-glass-martini" : 
+                                                                          amenity == "Két sắt" ? "fa-lock" : "fa-check")" aria-hidden="true"></i>
+                                                            @amenity
+                                                        </span>
+                                                    }
+                                                    @if (Ground.Amenities.Count > 3)
+                                                    {
+                                                        <span class="feature-item more-features" 
+                                                              role="button" 
+                                                              tabindex="0"
+                                                              aria-label="Xem thêm @(Ground.Amenities.Count - 3) tiện nghi khác">
+                                                            +@(Ground.Amenities.Count - 3) tiện nghi khác
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="Ground-actions d-flex justify-content-between align-items-center gap-2">
+                                                <a href="@Url.Action("Details", "Grounds", new { id = Ground.Id })" 
+                                                   class="btn btn-outline-primary flex-fill"
+                                                   aria-label="Xem chi tiết sân @Ground.Name">
+                                                    <i class="fas fa-info-circle me-1" aria-hidden="true"></i>
+                                                    Chi tiết sân
+                                                </a>
+                                                <a href="@Url.Action("Create", "Bookings", new { 
+                                                       GroundId = Ground.Id, 
+                                                       checkin = Model.CheckInDate?.ToString("yyyy-MM-dd"), 
+                                                       checkout = Model.CheckOutDate?.ToString("yyyy-MM-dd"),
+                                                       guests = Model.Adults + Model.Children 
+                                                   })" 
+                                                   class="btn btn-primary flex-fill"
+                                                   aria-label="Đặt sân @Ground.Name ngay">
+                                                    <i class="fas fa-calendar-check me-1" aria-hidden="true"></i>
+                                                    Đặt ngay
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        }
+                        
+                        <!-- Pagination -->
+                        @if (Model.TotalPages > 1)
+                        {
+                            <nav aria-label="Điều hướng trang" class="Ground-pagination mt-4">
+                                <ul class="pagination justify-content-center">
+                                    @if (Model.CurrentPage > 1)
+                                    {
+                                        <li class="page-item">
+                                            <a class="page-link" 
+                                               href="@Url.Action("Grounds", new { 
+                                                   page = Model.CurrentPage - 1, 
+                                                   sortBy = Model.SortBy, 
+                                                   checkin = Model.CheckInDate?.ToString("yyyy-MM-dd"), 
+                                                   checkout = Model.CheckOutDate?.ToString("yyyy-MM-dd"), 
+                                                   adults = Model.Adults, 
+                                                   children = Model.Children, 
+                                                   GroundType = Model.GroundType, 
+                                                   minPrice = Model.MinPrice, 
+                                                   maxPrice = Model.MaxPrice 
+                                               })"
+                                               aria-label="Trang trước">
+                                                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                                            </a>
+                                        </li>
+                                    }
+                                    
+                                    @for (int i = Math.Max(1, Model.CurrentPage - 2); i <= Math.Min(Model.TotalPages, Model.CurrentPage + 2); i++)
+                                    {
+                                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                            <a class="page-link" 
+                                               href="@Url.Action("Grounds", new { 
+                                                   page = i, 
+                                                   sortBy = Model.SortBy, 
+                                                   checkin = Model.CheckInDate?.ToString("yyyy-MM-dd"), 
+                                                   checkout = Model.CheckOutDate?.ToString("yyyy-MM-dd"), 
+                                                   adults = Model.Adults, 
+                                                   children = Model.Children, 
+                                                   GroundType = Model.GroundType, 
+                                                   minPrice = Model.MinPrice, 
+                                                   maxPrice = Model.MaxPrice 
+                                               })"
+                                               aria-label="@(i == Model.CurrentPage ? $"Trang {i} (hiện tại)" : $"Trang {i}")"
+                                               @(i == Model.CurrentPage ? "aria-current=\"page\"" : "")>
+                                                @i
+                                            </a>
+                                        </li>
+                                    }
+                                    
+                                    @if (Model.CurrentPage < Model.TotalPages)
+                                    {
+                                        <li class="page-item">
+                                            <a class="page-link" 
+                                               href="@Url.Action("Grounds", new { 
+                                                   page = Model.CurrentPage + 1, 
+                                                   sortBy = Model.SortBy, 
+                                                   checkin = Model.CheckInDate?.ToString("yyyy-MM-dd"), 
+                                                   checkout = Model.CheckOutDate?.ToString("yyyy-MM-dd"), 
+                                                   adults = Model.Adults, 
+                                                   children = Model.Children, 
+                                                   GroundType = Model.GroundType, 
+                                                   minPrice = Model.MinPrice, 
+                                                   maxPrice = Model.MaxPrice 
+                                               })"
+                                               aria-label="Trang tiếp theo">
+                                                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </nav>
+                        }
+                    }
+                    else
+                    {
+                        <div class="no-Grounds-found text-center py-5" role="status" aria-live="polite">
+                            <i class="fas fa-bed fa-4x mb-3 text-muted" aria-hidden="true"></i>
+                            <h3>Không tìm thấy sân nào</h3>
+                            <p class="text-muted mb-4">Không có sân nào phù hợp với tiêu chí tìm kiếm của bạn. Hãy thử điều chỉnh bộ lọc hoặc thay đổi ngày lưu trú.</p>
+                            <a href="@Url.Action("Grounds", "Home")" class="btn btn-primary" aria-label="Xóa bộ lọc và xem tất cả sân">
+                                <i class="fas fa-refresh me-2" aria-hidden="true"></i>
+                                Xem tất cả sân
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/nouislider@14.6.3/distribute/nouislider.min.js"></script>
+    <script src="~/js/Grounds-list.js" asp-append-version="true"></script>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nouislider@14.6.3/distribute/nouislider.min.css">
+    <link rel="stylesheet" href="~/css/Grounds-list.css" asp-append-version="true" />
+}

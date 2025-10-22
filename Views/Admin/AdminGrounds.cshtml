@@ -1,0 +1,655 @@
+﻿@model GroundFootball.ViewModels.Admin.GroundsViewModel
+@{
+    ViewData["Title"] = "Quản lý sân";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-Grounds">
+    <!-- Page Header -->
+    <div class="page-header mb-4">
+        <div class="d-flex align-items-center justify-content-between">
+            <h1 class="h3 mb-0">Quản lý sân</h1>
+            <a href="/Admin/AddGround" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i> Thêm sân mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Ground Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card status-card h-100 available">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="status-title">sân trống</h6>
+                            <h3 class="status-value">32</h3>
+                        </div>
+                        <div class="status-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card status-card h-100 occupied">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="status-title">Đang sử dụng</h6>
+                            <h3 class="status-value">18</h3>
+                        </div>
+                        <div class="status-icon">
+                            <i class="fas fa-bed"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card status-card h-100 maintenance">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="status-title">Bảo trì</h6>
+                            <h3 class="status-value">2</h3>
+                        </div>
+                        <div class="status-icon">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card status-card h-100 cleaning">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="status-title">Đang dọn dẹp</h6>
+                            <h3 class="status-value">5</h3>
+                        </div>
+                        <div class="status-icon">
+                            <i class="fas fa-bGround"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form id="GroundSearchForm" class="Ground-search-form">
+                <div class="row g-3">
+                    <div class="col-lg-3 col-md-6">
+                        <input type="text" class="form-control" placeholder="Tìm kiếm theo tên" name="search">
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <select class="form-select" name="GroundType">
+                            <option value="">Tất cả loại sân</option>
+                            <option value="standard">Standard</option>
+                            <option value="deluxe">Deluxe</option>
+                            <option value="suite">Suite</option>
+                            <option value="executive">Executive</option>
+                            <option value="family">Family</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-6">
+                        <select class="form-select" name="status">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="available">Trống</option>
+                            <option value="occupied">Đang sử dụng</option>
+                            <option value="maintenance">Bảo trì</option>
+                            <option value="cleaning">Đang dọn dẹp</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-6">
+                        <select class="form-select" name="sortBy">
+                            <option value="name">Sắp xếp theo tên</option>
+                            <option value="price">Sắp xếp theo giá</option>
+                            <option value="type">Sắp xếp theo loại</option>
+                            <option value="capacity">Sắp xếp theo sức chứa</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-12">
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Tìm kiếm
+                            </button>
+                            <button type="reset" class="btn btn-outline-secondary">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Grounds Table -->
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Danh sách sân</h5>
+                <div class="d-flex">
+                    <div class="dropdown me-2">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-download me-1"></i> Xuất
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="exportDropdown">
+                            <li><a class="dropdown-item" href="#"><i class="far fa-file-excel me-2"></i>Excel</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="far fa-file-pdf me-2"></i>PDF</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="far fa-file-csv me-2"></i>CSV</a></li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="selectAll">
+                                </div>
+                            </th>
+                            <th scope="col">Hình ảnh</th>
+                            <th scope="col">Tên sân</th>
+                            <th scope="col">Loại sân</th>
+                            <th scope="col">Giá/giờ</th>
+                            <th scope="col">Sức chứa</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Tầng</th>
+                            <th scope="col">Đánh giá</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="Ground-image">
+                                    <img src="/images/Grounds/san5nguoiA.jpg" alt="Sân 5 người A">
+                                </div>
+                            </td>
+                            <td>Sân 5 người A</td>
+                            <td>5 người</td>
+                            <td>300.000 VNĐ/giờ</td>
+                            <td>10 người</td>
+                            <td><span class="badge bg-success">Trống</span></td>
+                            <td>120</td>
+                            <td>
+                                <div class="Ground-rating">
+                                    <i class="fas fa-star"></i>
+                                    <span>4.8</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex">
+                                    <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#editGroundModal" data-Ground-id="1">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteGroundModal" data-Ground-id="1">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="Ground-image">
+                                    <img src="/images/Grounds/san7nguoiB.jpg" alt="Sân 7 người B">
+                                </div>
+                            </td>
+                            <td>Sân 7 người B</td>
+                            <td>7 người</td>
+                            <td>500.000 VNĐ/giờ</td>
+                            <td>14 người</td>
+                            <td><span class="badge bg-warning text-dark">Đang đá</span></td>
+                            <td>95</td>
+                            <td>
+                                <div class="Ground-rating">
+                                    <i class="fas fa-star"></i>
+                                    <span>4.6</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex">
+                                    <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#editGroundModal" data-Ground-id="2">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteGroundModal" data-Ground-id="2">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="Ground-image">
+                                    <img src="/images/Grounds/san11nguoiC.jpg" alt="Sân 11 người C">
+                                </div>
+                            </td>
+                            <td>Sân 11 người C</td>
+                            <td>11 người</td>
+                            <td>800.000 VNĐ/giờ</td>
+                            <td>22 người</td>
+                            <td><span class="badge bg-info text-white">Đang bảo trì</span></td>
+                            <td>60</td>
+                            <td>
+                                <div class="Ground-rating">
+                                    <i class="fas fa-star"></i>
+                                    <span>4.9</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex">
+                                    <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#editGroundModal" data-Ground-id="3">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteGroundModal" data-Ground-id="3">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="pagination-info">
+                    Hiển thị <span>1</span> đến <span>5</span> của <span>25</span> sân
+                </div>
+                <ul class="pagination mb-0">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                </ul>
+                <div class="items-per-page">
+                    <select class="form-select form-select-sm">
+                        <option value="10">10 / trang</option>
+                        <option value="25">25 / trang</option>
+                        <option value="50">50 / trang</option>
+                        <option value="100">100 / trang</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Actions Fixed Bar -->
+    <div class="bulk-actions-bar" style="display: none;">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    <span class="selected-count">5</span> sân đã chọn
+                </div>
+                <div class="bulk-actions">
+                    <button class="btn btn-sm btn-outline-success me-2" id="bulkAvailable">
+                        <i class="fas fa-check-circle me-1"></i> Đánh dấu trống
+                    </button>
+                    <button class="btn btn-sm btn-outline-warning me-2" id="bulkMaintenance">
+                        <i class="fas fa-tools me-1"></i> Đánh dấu bảo trì
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger me-2" id="bulkDelete">
+                        <i class="fas fa-trash me-1"></i> Xóa
+                    </button>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary ms-auto" id="clearSelection">
+                    <i class="fas fa-times me-1"></i> Bỏ chọn
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Ground Modal -->
+<div class="modal fade" id="addGroundModal" tabindex="-1" aria-labelledby="addGroundModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addGroundModalLabel">Thêm sân mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addGroundForm">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="GroundName" class="form-label">Tên sân <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="GroundName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="GroundType" class="form-label">Loại sân <span class="text-danger">*</span></label>
+                            <select class="form-select" id="GroundType" required>
+                                <option value="" selected disabled>Chọn loại sân</option>
+                                <option value="standard">Standard</option>
+                                <option value="deluxe">Deluxe</option>
+                                <option value="suite">Suite</option>
+                                <option value="executive">Executive</option>
+                                <option value="family">Family</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="GroundPrice" class="form-label">Giá sân (VNĐ/giờ) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="GroundPrice" min="0" step="100000" required>
+                                <span class="input-group-text">VNĐ</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="GroundCapacity" class="form-label">Sức chứa <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="GroundCapacity" min="1" max="10" required>
+                                <span class="input-group-text">người</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="GroundFloor" class="form-label">Tầng</label>
+                            <input type="number" class="form-control" id="GroundFloor" min="1" max="20">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="GroundNumber" class="form-label">Số sân</label>
+                            <input type="text" class="form-control" id="GroundNumber">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="GroundStatus" class="form-label">Trạng thái</label>
+                            <select class="form-select" id="GroundStatus">
+                                <option value="available" selected>Trống</option>
+                                <option value="occupied">Đang sử dụng</option>
+                                <option value="maintenance">Bảo trì</option>
+                                <option value="cleaning">Đang dọn dẹp</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="GroundDescription" class="form-label">Mô tả</label>
+                        <textarea class="form-control" id="GroundDescription" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="GroundAmenities" class="form-label">Tiện nghi</label>
+                        <div class="amenities-container">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="wifi" value="wifi">
+                                <label class="form-check-label" for="wifi">Wi-Fi</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="tv" value="tv">
+                                <label class="form-check-label" for="tv">TV</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="ac" value="ac">
+                                <label class="form-check-label" for="ac">Điều hòa</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="minibar" value="minibar">
+                                <label class="form-check-label" for="minibar">Minibar</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="safe" value="safe">
+                                <label class="form-check-label" for="safe">Két an toàn</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="bathtub" value="bathtub">
+                                <label class="form-check-label" for="bathtub">Bồn tắm</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="GroundImages" class="form-label">Hình ảnh</label>
+                        <input type="file" class="form-control" id="GroundImages" multiple accept="image/*">
+                        <div class="form-text">Tối đa 5 hình ảnh. Kích thước tối đa 5MB mỗi ảnh.</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" id="saveGroundBtn">Lưu sân</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Ground Modal (similar to Add Ground Modal with pre-populated data) -->
+<div class="modal fade" id="editGroundModal" tabindex="-1" aria-labelledby="editGroundModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editGroundModalLabel">Sửa thông tin sân</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- The form will be identical to addGroundForm but with pre-populated data -->
+                <!-- This would be implemented using JavaScript to fill in the data -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" id="updateGroundBtn">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Ground Modal -->
+<div class="modal fade" id="deleteGroundModal" tabindex="-1" aria-labelledby="deleteGroundModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteGroundModalLabel">Xác nhận xóa sân</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xóa sân <strong id="deleteGroundName">sân Deluxe Hướng Biển</strong>?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span>Cảnh báo: Thao tác này không thể hoàn tác. Tất cả dữ liệu liên quan đến sân này sẽ bị xóa.</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Xác nhận xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Select all checkboxes
+            $('#selectAll').change(function() {
+                $('tbody .form-check-input').prop('checked', this.checked);
+                updateBulkActionsBar();
+            });
+
+            // Individual checkbox change
+            $('tbody .form-check-input').change(function() {
+                updateBulkActionsBar();
+            });
+
+            // Function to update bulk actions bar
+            function updateBulkActionsBar() {
+                const selectedCount = $('tbody .form-check-input:checked').length;
+                if (selectedCount > 0) {
+                    $('.selected-count').text(selectedCount);
+                    $('.bulk-actions-bar').fadeIn();
+                } else {
+                    $('.bulk-actions-bar').fadeOut();
+                }
+            }
+
+            // Clear selection
+            $('#clearSelection').click(function() {
+                $('tbody .form-check-input').prop('checked', false);
+                $('#selectAll').prop('checked', false);
+                updateBulkActionsBar();
+            });
+
+            // Handle delete modal
+            $('#deleteGroundModal').on('show.bs.modal', function(event) {
+                const button = $(event.relatedTarget);
+                const GroundId = button.data('Ground-id');
+                // In a real application, you would fetch the Ground name here
+                // For demo, we'll use hardcoded data
+                const GroundNames = {
+                    '1': 'sân Deluxe Hướng Biển',
+                    '2': 'sân Standard Giường Đôi',
+                    '3': 'sân Suite Gia Đình',
+                    '4': 'sân Executive Business',
+                    '5': 'sân Tổng Thống'
+                };
+                $('#deleteGroundName').text(GroundNames[GroundId]);
+            });
+
+            // Handle edit modal
+            $('#editGroundModal').on('show.bs.modal', function(event) {
+                const button = $(event.relatedTarget);
+                const GroundId = button.data('Ground-id');
+                // In a real application, you would fetch the Ground data here and populate the form
+            });
+
+            // Handle bulk actions
+            $('#bulkAvailable, #bulkMaintenance, #bulkDelete').click(function() {
+                const action = $(this).attr('id');
+                const selectedCount = $('tbody .form-check-input:checked').length;
+                let message = '';
+
+                if (action === 'bulkAvailable') {
+                    message = `Đánh dấu ${selectedCount} sân là trạng thái trống?`;
+                } else if (action === 'bulkMaintenance') {
+                    message = `Đánh dấu ${selectedCount} sân là trạng thái bảo trì?`;
+                } else if (action === 'bulkDelete') {
+                    message = `Xóa ${selectedCount} sân đã chọn?`;
+                }
+
+                if (confirm(message)) {
+                    // Process the bulk action
+                    alert('Đã thực hiện thao tác thành công!');
+                    // In a real application, you would submit this to the server
+                }
+            });
+
+            // Form validation for adding new Ground
+            $('#saveGroundBtn').click(function() {
+                if ($('#addGroundForm')[0].checkValidity()) {
+                    alert('Thêm sân mới thành công!');
+                    $('#addGroundModal').modal('hide');
+                    // In a real application, you would submit this to the server
+                } else {
+                    $('#addGroundForm')[0].reportValidity();
+                }
+            });
+        });
+    </script>
+}
+
+@section Styles {
+    <style>
+        /* Ground status card styles */
+        .status-card.available {
+            border-left: 4px solid #1cc88a;
+        }
+        .status-card.occupied {
+            border-left: 4px solid #f6c23e;
+        }
+        .status-card.maintenance {
+            border-left: 4px solid #e74a3b;
+        }
+        .status-card.cleaning {
+            border-left: 4px solid #36b9cc;
+        }
+        .status-card.available .status-icon {
+            color: #1cc88a;
+        }
+        .status-card.occupied .status-icon {
+            color: #f6c23e;
+        }
+        .status-card.maintenance .status-icon {
+            color: #e74a3b;
+        }
+        .status-card.cleaning .status-icon {
+            color: #36b9cc;
+        }
+
+        /* Ground images in table */
+        .Ground-image {
+            width: 60px;
+            height: 40px;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+        .Ground-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Ground rating */
+        .Ground-rating {
+            display: flex;
+            align-items: center;
+        }
+        .Ground-rating i {
+            color: #f6c23e;
+            margin-right: 4px;
+        }
+
+        /* Bulk actions bar */
+        .bulk-actions-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #3a3b45;
+            color: white;
+            padding: 0.75rem 1rem;
+            z-index: 1030;
+            box-shadow: 0 -0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+    </style>
+}
